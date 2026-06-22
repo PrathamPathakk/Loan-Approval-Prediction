@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Loan Approval Predictor - Advanced Risk Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(17, 24, 39, 0.7);
+            --card-glass: rgba(30, 41, 59, 0.45);
+            --primary-glow: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --accent-purple: #8b5cf6;
+            --success-glow: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --danger-glow: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(139, 92, 246, 0.5);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(14, 165, 233, 0.08) 0px, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 50px 0;
+        }
+
+        /* Glassmorphism Container */
+        .glass-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-glass);
+            border-radius: 30px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* Header design */
+        .dashboard-header {
+            background: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 35px;
+            position: relative;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 2px;
+            background: var(--primary-glow);
+            opacity: 0.7;
+        }
+
+        .dashboard-header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #c084fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .dashboard-header p {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* Section Cards */
+        .input-card {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .input-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--accent-purple);
+        }
+
+        /* Forms styling */
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            background-color: rgba(17, 24, 39, 0.8);
+            border: 1.5px solid var(--border-glass);
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(17, 24, 39, 0.95);
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+            color: #ffffff;
+        }
+
+        .form-control::placeholder {
+            color: #4b5563;
+        }
+
+        /* Remove default arrow styling in select on dark backgrounds */
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        /* Custom switch styling */
+        .form-check-input {
+            background-color: rgba(17, 24, 39, 0.8);
+            border: 1.5px solid var(--border-glass);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+
+        /* Predict Button */
+        .btn-predict {
+            background: var(--primary-glow);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-weight: 700;
+            padding: 16px;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.55);
+            background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        /* Right Panel: Results Visualization */
+        .results-panel {
+            background: rgba(15, 23, 42, 0.45);
+            border-left: 1px solid var(--border-glass);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100%;
+            position: relative;
+        }
+
+        /* Real-time metrics bar */
+        .realtime-stats-bar {
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px dashed var(--border-glass);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .realtime-stat-item {
+            text-align: center;
+        }
+
+        .realtime-stat-val {
+            display: block;
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+
+        /* Scanning overlay effect */
+        .scan-line {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, transparent, var(--accent-purple), transparent);
+            box-shadow: 0 0 15px var(--accent-purple);
+            animation: scanning 2s infinite linear;
+            z-index: 10;
+        }
+
+        @keyframes scanning {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Result display layout */
+        .result-placeholder {
+            text-align: center;
+            max-width: 320px;
+        }
+
+        .result-placeholder .icon-wrapper {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 2.8rem;
+            color: var(--text-secondary);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02);
+        }
+
+        .result-card {
+            width: 100%;
+            animation: fadeInScale 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Radial gauge */
+        .gauge-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 30px;
+        }
+
+        .gauge-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 14;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 14;
+            stroke-linecap: round;
+            stroke-dasharray: 565; /* 2 * PI * r (r=90) */
+            stroke-dashoffset: 565;
+            transition: stroke-dashoffset 1s cubic-bezier(0.1, 0.8, 0.2, 1);
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+
+        .gauge-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .gauge-lbl {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        /* Badges status */
+        .glowing-badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 14px 40px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-approved {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+        }
+
+        .badge-denied {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+        }
+
+        /* Result details card */
+        .details-wrapper {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.88rem;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-lbl {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .detail-val {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .pulsing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-purple);
+            display: inline-block;
+            box-shadow: 0 0 8px var(--accent-purple);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.4; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.4; }
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            body {
+                padding: 20px 10px;
+            }
+            .results-panel {
+                border-left: none;
+                border-top: 1px solid var(--border-glass);
+                padding: 40px 20px;
+            }
+            .form-section-wrapper {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="glass-container">
+                    
+                    <!-- Advanced Header -->
+                    <div class="dashboard-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <h1 class="mb-1"><i class="bi bi-shield-check"></i> CREDITAI</h1>
+                            <p class="mb-0">Stacking Ensemble ML Core v1.2 • Production Loan Risk Analytics</p>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="badge bg-dark border border-secondary text-secondary py-2 px-3">
+                                <span class="pulsing-dot me-2"></span> Model accuracy: 87.0%
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-0">
+                        <!-- Left Panel: Responsive Inputs -->
+                        <div class="col-lg-7 form-section-wrapper">
+                            <div class="p-4 p-md-5">
+                                <form id="loan-form">
+                                    
+                                    <!-- Card 1: Demographics -->
+                                    <div class="input-card">
+                                        <div class="section-title">
+                                            <i class="bi bi-person-bounding-box"></i>
+                                            <span>Applicant Profile</span>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Gender">Gender</label>
+                                                <select class="form-select" id="Gender" name="Gender" required>
+                                                    <option value="Male" selected>Male</option>
+                                                    <option value="Female">Female</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Married">Marital Status</label>
+                                                <select class="form-select" id="Married" name="Married" required>
+                                                    <option value="Yes" selected>Married (Yes)</option>
+                                                    <option value="No">Unmarried (No)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Dependents">Dependents</label>
+                                                <select class="form-select" id="Dependents" name="Dependents" required>
+                                                    <option value="0" selected>None (0)</option>
+                                                    <option value="1">1 Dependent</option>
+                                                    <option value="2">2 Dependents</option>
+                                                    <option value="3+">3+ Dependents</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Education">Education</label>
+                                                <select class="form-select" id="Education" name="Education" required>
+                                                    <option value="Graduate" selected>Graduate Degree</option>
+                                                    <option value="Not Graduate">Undergraduate / Other</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Self_Employed">Self Employed</label>
+                                                <select class="form-select" id="Self_Employed" name="Self_Employed" required>
+                                                    <option value="No" selected>No (Salaried Professional)</option>
+                                                    <option value="Yes">Yes (Independent Business)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Property_Area">Property Location</label>
+                                                <select class="form-select" id="Property_Area" name="Property_Area" required>
+                                                    <option value="Urban">Urban Zone</option>
+                                                    <option value="Semiurban" selected>Semiurban Zone</option>
+                                                    <option value="Rural">Rural Zone</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card 2: Financial Metrics -->
+                                    <div class="input-card">
+                                        <div class="section-title">
+                                            <i class="bi bi-wallet2"></i>
+                                            <span>Financial Parameters</span>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="ApplicantIncome">Applicant Income ($ / Mo)</label>
+                                                <input type="number" class="form-control text-end" id="ApplicantIncome" name="ApplicantIncome" value="5000" min="0" placeholder="5000" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="CoapplicantIncome">Co-applicant Income ($ / Mo)</label>
+                                                <input type="number" class="form-control text-end" id="CoapplicantIncome" name="CoapplicantIncome" value="1500" min="0" placeholder="1500" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="LoanAmount">Requested Loan ($ Thousands)</label>
+                                                <input type="number" class="form-control text-end" id="LoanAmount" name="LoanAmount" value="140" min="1" placeholder="140" required>
+                                                <div class="form-text text-end text-muted mt-1">Value of 140 = $140,000</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="Loan_Amount_Term">Repayment Term</label>
+                                                <select class="form-select" id="Loan_Amount_Term" name="Loan_Amount_Term" required>
+                                                    <option value="12">12 Days</option>
+                                                    <option value="36">36 Days</option>
+                                                    <option value="60">60 Days</option>
+                                                    <option value="84">84 Days</option>
+                                                    <option value="120">120 Days</option>
+                                                    <option value="180">180 Days</option>
+                                                    <option value="240">240 Days</option>
+                                                    <option value="300">300 Days</option>
+                                                    <option value="360" selected>360 Days (30 Years)</option>
+                                                    <option value="480">480 Days</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Interactive Realtime Indicators -->
+                                        <div class="realtime-stats-bar">
+                                            <div class="realtime-stat-item">
+                                                <span>Combined Income</span>
+                                                <span class="realtime-stat-val" id="rt-combined-income">$6,500</span>
+                                            </div>
+                                            <div class="realtime-stat-item">
+                                                <span>Loan-to-Income Ratio</span>
+                                                <span class="realtime-stat-val" id="rt-loan-ratio">2.15x</span>
+                                            </div>
+                                            <div class="realtime-stat-item">
+                                                <span>Est. Monthly EMI</span>
+                                                <span class="realtime-stat-val" id="rt-emi">$388</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card 3: Bureau Record -->
+                                    <div class="input-card">
+                                        <div class="section-title">
+                                            <i class="bi bi-file-earmark-check"></i>
+                                            <span>Bureau & Credit Record</span>
+                                        </div>
+                                        <div class="mb-1">
+                                            <label class="form-label" for="Credit_History">Credit History Record</label>
+                                            <select class="form-select" id="Credit_History" name="Credit_History" required>
+                                                <option value="1.0" selected>Clean Bureau Record (No past defaults)</option>
+                                                <option value="0.0">Delinquent Bureau Record (Past defaults/settlements)</option>
+                                                <option value="">No Credit File / Unknown Bureau History</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn-predict" id="btn-submit">
+                                        <i class="bi bi-lightning-charge-fill"></i> Evaluate Credit Risk Profile
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Advanced Visuals -->
+                        <div class="col-lg-5">
+                            <div class="results-panel" id="result-pane">
+                                <!-- Scan effect -->
+                                <div class="scan-line" id="scan-line"></div>
+                                
+                                <!-- Default Waiting State -->
+                                <div class="result-placeholder" id="state-placeholder">
+                                    <div class="icon-wrapper">
+                                        <i class="bi bi-cpu"></i>
+                                    </div>
+                                    <h4 class="fw-bold text-white mb-2">Awaiting Parameters</h4>
+                                    <p class="text-secondary mb-0">Fill in the application values. Realtime features will update instantly before compilation.</p>
+                                </div>
+
+                                <!-- Loading / Scanning State -->
+                                <div class="text-center d-none" id="state-loading">
+                                    <div class="spinner-border text-info" style="width: 3.5rem; height: 3.5rem;" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <h4 class="fw-bold mt-4 text-white">Synthesizing Decision</h4>
+                                    <p class="text-secondary mb-0">Querying stacking meta-learner...</p>
+                                </div>
+
+                                <!-- Error State -->
+                                <div class="text-center d-none" id="state-error">
+                                    <i class="bi bi-shield-exclamation text-danger fs-1"></i>
+                                    <h4 class="fw-bold mt-3 text-white">Calculation Terminated</h4>
+                                    <p class="text-danger mt-1" id="error-message"></p>
+                                    <button class="btn btn-outline-secondary btn-sm mt-3" onclick="resetResultPane()">Re-initialize</button>
+                                </div>
+
+                                <!-- Rich Visual Assessment State -->
+                                <div class="result-card d-none" id="state-result">
+                                    <div class="text-center">
+                                        <div id="status-badge" class="glowing-badge">
+                                            <!-- Dynamically filled status -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Gauge -->
+                                    <div class="gauge-container">
+                                        <svg class="gauge-svg">
+                                            <circle class="gauge-bg" cx="110" cy="110" r="90"></circle>
+                                            <circle id="gauge-ring" class="gauge-fill" cx="110" cy="110" r="90"></circle>
+                                        </svg>
+                                        <div class="gauge-center">
+                                            <div class="gauge-val" id="result-prob-val">0%</div>
+                                            <div class="gauge-lbl">Approval Probability</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Decision Details -->
+                                    <div class="details-wrapper">
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Total Household Income</span>
+                                            <span class="detail-val" id="summary-income">$0</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Requested Loan Amount</span>
+                                            <span class="detail-val" id="summary-loan">$0</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Term Duration</span>
+                                            <span class="detail-val" id="summary-term">360 Days</span>
+                                        </div>
+                                        <div class="detail-row">
+                                            <span class="detail-lbl">Credit Bureau Standing</span>
+                                            <span class="detail-val" id="summary-credit">Good</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center mt-4">
+                                        <button class="btn btn-sm btn-link text-secondary text-decoration-none" onclick="resetResultPane()">
+                                            <i class="bi bi-arrow-counterclockwise"></i> Reset Dashboard
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const form = document.getElementById('loan-form');
+        const submitBtn = document.getElementById('btn-submit');
+        const scanLine = document.getElementById('scan-line');
+        
+        // Panels
+        const statePlaceholder = document.getElementById('state-placeholder');
+        const stateLoading = document.getElementById('state-loading');
+        const stateError = document.getElementById('state-error');
+        const stateResult = document.getElementById('state-result');
+        const errorMessage = document.getElementById('error-message');
+        
+        // Result fields
+        const statusBadge = document.getElementById('status-badge');
+        const gaugeRing = document.getElementById('gauge-ring');
+        const resultProbVal = document.getElementById('result-prob-val');
+        
+        // Summary values
+        const summaryIncome = document.getElementById('summary-income');
+        const summaryLoan = document.getElementById('summary-loan');
+        const summaryTerm = document.getElementById('summary-term');
+        const summaryCredit = document.getElementById('summary-credit');
+
+        // Real-time listener elements
+        const applicantIncomeInput = document.getElementById('ApplicantIncome');
+        const coapplicantIncomeInput = document.getElementById('CoapplicantIncome');
+        const loanAmountInput = document.getElementById('LoanAmount');
+        const loanTermInput = document.getElementById('Loan_Amount_Term');
+
+        const rtCombinedIncome = document.getElementById('rt-combined-income');
+        const rtLoanRatio = document.getElementById('rt-loan-ratio');
+        const rtEMI = document.getElementById('rt-emi');
+
+        // Update Real-Time Indicators
+        function updateRealtimeIndicators() {
+            const appIncome = parseFloat(applicantIncomeInput.value) || 0;
+            const coappIncome = parseFloat(coapplicantIncomeInput.value) || 0;
+            const loanAmt = parseFloat(loanAmountInput.value) || 0;
+            const term = parseFloat(loanTermInput.value) || 360;
+
+            const combined = appIncome + coappIncome;
+            rtCombinedIncome.textContent = '$' + combined.toLocaleString();
+
+            const ratio = combined > 0 ? (loanAmt / (combined / 12)) : 0; 
+            // Multiplier represents loan amount over monthly income
+            rtLoanRatio.textContent = ratio.toFixed(2) + 'x';
+
+            const emi = term > 0 ? ((loanAmt * 1000) / term) * 30 : 0; // Simple linear EMI approximation per month
+            rtEMI.textContent = '$' + Math.round(emi).toLocaleString();
+        }
+
+        // Set up real-time input event listeners
+        [applicantIncomeInput, coapplicantIncomeInput, loanAmountInput, loanTermInput].forEach(input => {
+            input.addEventListener('input', updateRealtimeIndicators);
+        });
+
+        // Initialize real-time numbers on page load
+        updateRealtimeIndicators();
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            showState('loading');
+            scanLine.style.display = 'block';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Compiling Profiles...';
+
+            const formData = new FormData(form);
+
+            try {
+                // Simulate a slight network delay to showcase the scanning effect
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const prediction = data.prediction;
+                    const prob = data.probability;
+                    const details = data.details;
+                    
+                    // Render Status Badge and styling
+                    if (prediction === 1) {
+                        statusBadge.className = 'glowing-badge badge-approved';
+                        statusBadge.innerHTML = '<i class="bi bi-shield-fill-check"></i> Credit Approved';
+                        gaugeRing.style.color = '#10b981';
+                    } else {
+                        statusBadge.className = 'glowing-badge badge-denied';
+                        statusBadge.innerHTML = '<i class="bi bi-shield-fill-x"></i> Credit Denied';
+                        gaugeRing.style.color = '#ef4444';
+                    }
+                    
+                    // Render Probability
+                    const percentage = Math.round(prob * 100);
+                    resultProbVal.textContent = percentage + '%';
+                    
+                    // Circle circumference = 2 * PI * r = 2 * 3.14159 * 90 = 565.48
+                    const strokeDashoffset = 565 - (565 * percentage) / 100;
+                    gaugeRing.style.strokeDashoffset = strokeDashoffset;
+                    
+                    // Details mapping
+                    const totalInc = details.ApplicantIncome + details.CoapplicantIncome;
+                    summaryIncome.textContent = '$' + totalInc.toLocaleString();
+                    summaryLoan.textContent = details.LoanAmount !== 'Not Specified' ? '$' + (details.LoanAmount * 1000).toLocaleString() : 'Not Specified';
+                    summaryTerm.textContent = details.Loan_Amount_Term !== 'Not Specified' ? details.Loan_Amount_Term + ' Days' : 'Not Specified';
+                    
+                    summaryCredit.textContent = details.Credit_History;
+                    if (details.Credit_History === 'Good') {
+                        summaryCredit.className = 'detail-val text-success';
+                    } else {
+                        summaryCredit.className = 'detail-val text-danger';
+                    }
+                    
+                    showState('result');
+                } else {
+                    errorMessage.textContent = data.message || 'Model assessment aborted.';
+                    showState('error');
+                }
+            } catch (err) {
+                errorMessage.textContent = 'Server response timeout. Please verify Python Flask runner is active.';
+                showState('error');
+            } finally {
+                scanLine.style.display = 'none';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-lightning-charge-fill"></i> Evaluate Credit Risk Profile';
+            }
+        });
+
+        function showState(state) {
+            statePlaceholder.classList.add('d-none');
+            stateLoading.classList.add('d-none');
+            stateError.classList.add('d-none');
+            stateResult.classList.add('d-none');
+            
+            if (state === 'placeholder') statePlaceholder.classList.remove('d-none');
+            else if (state === 'loading') stateLoading.classList.remove('d-none');
+            else if (state === 'error') stateError.classList.remove('d-none');
+            else if (state === 'result') stateResult.classList.remove('d-none');
+        }
+
+        function resetResultPane() {
+            showState('placeholder');
+            form.reset();
+            updateRealtimeIndicators();
+        }
+    </script>
+</body>
+</html>
